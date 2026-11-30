@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blog de SGBD: MongoDB</title>
+    <style>
+        /* Variables de color basadas en la presentación */
+        :root {
+            --primary-dark: #0f3b36;
+            --primary-green: #0c6b4f;
+            --accent-green: #00e676;
+            --bg-light: #f4f7f6;
+            --text-main: #333333;
+            --text-light: #666666;
+            --code-bg: #1e1e1e;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-light);
+            color: var(--text-main);
+            line-height: 1.6;
+        }
+
+        /* Encabezado Principal */
+        header {
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary-green));
+            color: white;
+            padding: 3rem 2rem;
+            text-align: center;
+            border-bottom: 5px solid var(--accent-green);
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        /* Contenedor principal */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* Secciones */
+        section {
+            background: white;
+            border-radius: 10px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+
+        h2 {
+            color: var(--primary-green);
+            border-bottom: 2px solid var(--accent-green);
+            padding-bottom: 0.5rem;
+            margin-bottom: 1.5rem;
+            font-size: 1.8rem;
+        }
+
+        h3 {
+            color: var(--primary-dark);
+            margin-top: 1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        /* Tarjetas de Autores (Con avatares cuadrados) */
+        .authors-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .author-card {
+            display: flex;
+            align-items: center;
+            background: var(--bg-light);
+            border-radius: 10px;
+            padding: 1.5rem;
+            border-left: 5px solid var(--accent-green);
+        }
+
+        .author-card img {
+            width: 120px;
+            height: 120px;
+            border-radius: 12px; /* Formato cuadrado con esquinas suaves */
+            object-fit: cover;
+            margin-right: 1.5rem;
+            border: 3px solid white;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        }
+
+        .author-info h4 {
+            color: var(--primary-green);
+            margin-bottom: 0.5rem;
+        }
+
+        .author-info p {
+            font-size: 0.9rem;
+            color: var(--text-light);
+        }
+
+        /* Grid de 3 columnas para Introducción */
+        .intro-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            text-align: center;
+        }
+
+        .intro-item {
+            padding: 1.5rem;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            transition: transform 0.3s ease;
+        }
+
+        .intro-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .intro-icon {
+            font-size: 2.5rem;
+            color: var(--primary-green);
+            margin-bottom: 1rem;
+        }
+
+        /* Estilos para la tabla */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+
+        th, td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background-color: var(--primary-dark);
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background-color: var(--bg-light);
+        }
+
+        /* Estructura Jerárquica (Tarjetas numeradas) */
+        .hierarchy-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .hierarchy-card {
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 1.5rem 1rem;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .step-number {
+            display: inline-block;
+            width: 40px;
+            height: 40px;
+            background-color: var(--primary-dark);
+            color: var(--accent-green);
+            border-radius: 50%;
+            line-height: 40px;
+            font-weight: bold;
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+        }
+
+        .hierarchy-card h4 {
+            color: var(--primary-dark);
+            margin-bottom: 0.5rem;
+        }
+
+        .hierarchy-card p {
+            font-size: 0.9rem;
+            color: var(--text-light);
+        }
+
+        /* Bloque de código */
+        pre {
+            background-color: var(--code-bg);
+            color: #d4d4d4;
+            padding: 1.5rem;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-family: 'Courier New', Courier, monospace;
+            margin: 1rem 0;
+        }
+
+        code {
+            font-family: 'Courier New', Courier, monospace;
+        }
+
+        /* Lista de operaciones CRUD */
+        .crud-list {
+            list-style: none;
+            margin-top: 1rem;
+        }
+
+        .crud-list li {
+            background: var(--bg-light);
+            margin-bottom: 0.5rem;
+            padding: 0.8rem;
+            border-left: 4px solid var(--primary-green);
+            border-radius: 4px;
+        }
+
+        .crud-list strong {
+            color: var(--primary-dark);
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 2rem;
+            background-color: var(--primary-dark);
+            color: white;
+            margin-top: 2rem;
+        }
+
+        footer p {
+            opacity: 0.8;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Blog de SGBD: MongoDB</h1>
+        <p>Mundo SGBD: Conociendo MongoDB — Alternativa NoSQL orientada a documentos</p>
+    </header>
+
+    <div class="container">
+        
+        <!-- Sección Autores -->
+        <section>
+            <h2>Sobre los Autores</h2>
+            <div class="authors-grid">
+                <!-- Autor M. Castillo -->
+                <div class="author-card">
+                    <img src="img/avatarcastillo.png" alt="M. Castillo">
+                    <div class="author-info">
+                        <h4>M. Castillo</h4>
+                        <p>Apasionado por la tecnología, siempre explorando el futuro digital y la innovación. En constante aprendizaje para transformar ideas en soluciones.</p>
+                    </div>
+                </div>
+                
+                <!-- Autora I. Stonestreet -->
+                <div class="author-card">
+                    <img src="img/avataridoya.png" alt="I. Stonestreet">
+                    <div class="author-info">
+                        <h4>I. Stonestreet</h4>
+                        <p>Soñadora por naturaleza, con una gran sonrisa y el corazón puesto en cada meta. Creando mi propio camino con estilo y autenticidad.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Introducción y Finalidad -->
+        <section>
+            <h2>Introducción y Finalidad del Blog</h2>
+            <div class="intro-grid">
+                <div class="intro-item">
+                    <div class="intro-icon">🗄️</div>
+                    <h3>Importancia de los SGBD</h3>
+                    <p>Administración eficiente de datos empresariales.</p>
+                </div>
+                <div class="intro-item">
+                    <div class="intro-icon">📖</div>
+                    <h3>Propósito Educativo</h3>
+                    <p>Explicar conceptos clave de forma didáctica.</p>
+                </div>
+                <div class="intro-item">
+                    <div class="intro-icon">🍃</div>
+                    <h3>Enfoque en MongoDB</h3>
+                    <p>Explorar almacenamiento flexible tipo JSON.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Clasificación de los SGBD -->
+        <section>
+            <h2>Clasificación de los SGBD</h2>
+            <div class="intro-grid">
+                <div class="intro-item">
+                    <div class="intro-icon">👥</div>
+                    <h3>Por Usuarios</h3>
+                    <p><strong>Monousuario:</strong> Un usuario a la vez.<br>
+                    <strong>Multiusuario:</strong> Acceso simultáneo empresarial.</p>
+                </div>
+                <div class="intro-item">
+                    <div class="intro-icon">🔗</div>
+                    <h3>Por Modelo</h3>
+                    <p><strong>Clásicos:</strong> Jerárquico, en red y objetos.<br>
+                    <strong>Relacional:</strong> Tablas con claves.<br>
+                    <strong>NoSQL:</strong> Documentos, grafos y clave-valor.</p>
+                </div>
+                <div class="intro-item">
+                    <div class="intro-icon">🌐</div>
+                    <h3>Por Distribución</h3>
+                    <p><strong>Centralizado:</strong> Servidor único central.<br>
+                    <strong>Distribuido:</strong> Varios nodos coordinados.<br>
+                    <strong>Replicado / Sharding:</strong> Copias y particiones.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Relacional vs No Relacional -->
+        <section>
+            <h2>Relacional vs. No Relacional</h2>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem;">
+                <div>
+                    <h3>Gestor Relacional (SQL)</h3>
+                    <ul style="list-style-type: disc; padding-left: 1.5rem; margin-top: 1rem;">
+                        <li><strong>Estructura:</strong> Tablas rígidas con filas y columnas.</li>
+                        <li><strong>Ideal para:</strong> Transacciones bancarias y contabilidad.</li>
+                        <li><strong>Ejemplos:</strong> MySQL, PostgreSQL, Oracle.</li>
+                    </ul>
+                </div>
+                <div>
+                    <h3>Gestor No Relacional (NoSQL)</h3>
+                    <ul style="list-style-type: disc; padding-left: 1.5rem; margin-top: 1rem;">
+                        <li><strong>Estructura:</strong> Documentos flexibles y clave-valor.</li>
+                        <li><strong>Ideal para:</strong> Grandes volúmenes y escalabilidad horizontal.</li>
+                        <li><strong>Ejemplos:</strong> MongoDB, Redis, Cassandra, Neo4j.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Modelo Entidad-Relación vs Relacional (Tabla) -->
+        <section>
+            <h2>Modelo Entidad-Relación vs. Relacional</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Criterio</th>
+                        <th>Modelo Entidad-Relación (DER)</th>
+                        <th>Modelo Relacional</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Nivel de diseño</strong></td>
+                        <td>Diseño conceptual del negocio</td>
+                        <td>Organización lógica en tablas</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Elementos</strong></td>
+                        <td>Entidades, atributos y cardinalidad</td>
+                        <td>Tablas, columnas, PK y FK</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Ejemplo práctico</strong></td>
+                        <td>Cliente realiza Pedido (1:N)</td>
+                        <td>PEDIDO con clave foránea id_cliente</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <!-- MongoDB: Origen y Características -->
+        <section>
+            <h2>MongoDB: Origen y Características</h2>
+            <h3>Historia y Etimología: "Humongous"</h3>
+            <p>Creado en 2007 por 10gen (Merriman, Horowitz y Ryan) para escalar grandes volúmenes de datos.</p>
+            <ul style="list-style-type: disc; padding-left: 1.5rem; margin-top: 1rem; margin-bottom: 1.5rem;">
+                <li><strong>Formato BSON:</strong> Representación binaria tipo JSON.</li>
+                <li><strong>Esquema flexible:</strong> Arreglos y objetos anidados.</li>
+                <li><strong>Alta disponibilidad:</strong> Replica sets y sharding.</li>
+                <li><strong>Ecosistema:</strong> MongoDB Compass, mongosh y Atlas.</li>
+            </ul>
+
+            <h3>Estructura Jerárquica de MongoDB</h3>
+            <div class="hierarchy-grid">
+                <div class="hierarchy-card">
+                    <div class="step-number">1</div>
+                    <h4>Servidor</h4>
+                    <p>Instancia principal ejecutándose.</p>
+                </div>
+                <div class="hierarchy-card">
+                    <div class="step-number">2</div>
+                    <h4>Base de Datos</h4>
+                    <p>Contenedor lógico de colecciones.</p>
+                </div>
+                <div class="hierarchy-card">
+                    <div class="step-number">3</div>
+                    <h4>Colección</h4>
+                    <p>Agrupación flexible de documentos.</p>
+                </div>
+                <div class="hierarchy-card">
+                    <div class="step-number">4</div>
+                    <h4>Documento</h4>
+                    <p>Registro BSON con clave _id.</p>
+                </div>
+                <div class="hierarchy-card">
+                    <div class="step-number">5</div>
+                    <h4>Campos</h4>
+                    <p>Pares nombre y valor.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Caso Práctico -->
+        <section>
+            <h2>Caso Práctico: Tienda "Moda Chic"</h2>
+            <p>A continuación se muestra un ejemplo de un documento en la colección <code>productos</code>:</p>
+            <pre><code>// Documento en colección productos
+{
+  "_id": 1001,
+  "nombre": "Blusa elegante",
+  "categoria": "Blusas",
+  "precio": 18.50,
+  "tallas": ["S", "M", "L"],
+  "disponible": true
+}</code></pre>
+            
+            <h3>Operaciones CRUD en mongosh</h3>
+            <ul class="crud-list">
+                <li><strong>insertOne():</strong> Agrega nuevo producto al catálogo.</li>
+                <li><strong>find():</strong> Filtra prendas por categoría.</li>
+                <li><strong>updateOne():</strong> Modifica el precio con <code>$set</code>.</li>
+                <li><strong>deleteOne():</strong> Elimina artículos descontinuados.</li>
+            </ul>
+        </section>
+
+        <!-- Conclusión -->
+        <section style="text-align: center; background: linear-gradient(to right, #e0f2f1, #ffffff);">
+            <h2>Flexibilidad y escalabilidad para aplicaciones modernas</h2>
+            <p style="font-size: 1.1rem; max-width: 800px; margin: 0 auto;">
+                La elección entre un gestor relacional o NoSQL depende de los requisitos de consistencia, volumen y estructura de cada proyecto.
+            </p>
+            <p style="font-size: 1.5rem; font-weight: bold; color: var(--primary-green); margin-top: 2rem;">
+                ¡Muchas gracias por su atención!
+            </p>
+        </section>
+
+    </div>
+
+    <footer>
+        <p>Blog de SGBD - Mundo SGBD: Conociendo MongoDB</p>
+    </footer>
+
+</body>
+</html>
